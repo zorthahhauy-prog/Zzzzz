@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Takip">
+<meta name="theme-color" content="#0F1923">
+<title>Takip</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F2F2F7;
+  --surface:#FFFFFF;
+  --surface2:#F2F2F7;
+  --border:#E0E0E5;
+  --text:#0F1923;
+  --text2:#6B6B80;
+  --text3:#A0A0B0;
+  --green:#1D9E75;
+  --green-bg:#E1F5EE;
+  --green-dark:#085041;
+  --red:#E24B4A;
+  --red-bg:#FDECEA;
+  --red-dark:#791F1F;
+  --teal:#0D6E6E;
+  --teal-bg:#E0F4F4;
+  --accent:#0F1923;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px}
+
+.topbar{background:var(--accent);color:#fff;padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-title{font-size:17px;font-weight:600}
+.topbar-month{font-size:12px;opacity:0.6;margin-top:2px}
+.topbar-right{font-size:13px;opacity:0.75}
+
+.page{display:none;padding:12px}
+.page.active{display:block}
+
+/* Stats bar */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-card{background:var(--surface);border-radius:14px;padding:14px 12px;text-align:center}
+.stat-val{font-size:24px;font-weight:700;color:var(--text)}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:3px;font-weight:500}
+.progress-wrap{background:var(--surface);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.progress-title{font-size:13px;font-weight:600;color:var(--text)}
+.progress-pct{font-size:13px;font-weight:700;color:var(--green)}
+.progress-bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:4px;transition:width 0.4s}
+
+/* Day nav */
+.day-nav{background:var(--surface);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.nav-btn{width:44px;height:44px;border:1.5px solid var(--border);border-radius:10px;background:transparent;font-size:20px;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center}
+.nav-btn:active{background:var(--bg)}
+.nav-center{text-align:center}
+.nav-day{font-size:20px;font-weight:700}
+.nav-date{font-size:12px;color:var(--text2);margin-top:2px}
+.today-pill{display:inline-block;background:var(--green-bg);color:var(--green-dark);font-size:10px;font-weight:600;padding:3px 10px;border-radius:10px;margin-top:4px}
+
+/* Sections */
+.card{background:var(--surface);border-radius:14px;padding:16px;margin-bottom:12px}
+.card-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px}
+
+/* Kilo */
+.kilo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.kilo-box{display:flex;flex-direction:column;gap:4px}
+.kilo-box label{font-size:12px;color:var(--text2);font-weight:500}
+.kilo-inp{font-size:28px;font-weight:700;color:var(--text);border:none;border-bottom:2px solid var(--border);background:transparent;width:100%;padding:4px 0 6px;outline:none;-moz-appearance:textfield}
+.kilo-inp:focus{border-bottom-color:var(--green)}
+.kilo-inp::placeholder{color:var(--text3)}
+.kilo-inp::-webkit-outer-spin-button,.kilo-inp::-webkit-inner-spin-button{-webkit-appearance:none}
+.diff-bar{background:var(--surface2);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.diff-lbl{font-size:13px;color:var(--text2)}
+.diff-val{font-size:17px;font-weight:700}
+.diff-pos{color:var(--green-dark)}
+.diff-neg{color:var(--red-dark)}
+.diff-zero{color:var(--text3)}
+
+/* Su */
+.su-ctrl{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.su-btn{width:56px;height:56px;border-radius:12px;border:1.5px solid var(--border);background:transparent;font-size:26px;font-weight:700;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center}
+.su-btn.plus{background:var(--green-bg);border-color:var(--green);color:var(--green-dark)}
+.su-btn:active{opacity:0.7}
+.su-val{text-align:center}
+.su-num{font-size:36px;font-weight:700;color:var(--text)}
+.su-unit{font-size:13px;color:var(--text2)}
+.su-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.dot{width:24px;height:8px;border-radius:4px;background:var(--border)}
+.dot.on{background:var(--green)}
+
+/* Tasks */
+.tasks-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.task-btn{border:1.5px solid var(--border);border-radius:12px;background:transparent;cursor:pointer;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;font-family:inherit}
+.task-btn:active{opacity:0.75}
+.task-icon{font-size:26px;line-height:1}
+.task-name{font-size:12px;font-weight:600;color:var(--text2);text-align:center}
+.task-state{font-size:12px;color:var(--text3);font-weight:500}
+.task-btn.yes{background:var(--green-bg);border-color:var(--green)}
+.task-btn.yes .task-state{color:var(--green-dark)}
+.task-btn.yes .task-name{color:var(--green-dark)}
+.task-btn.no{background:var(--red-bg);border-color:var(--red)}
+.task-btn.no .task-state{color:var(--red-dark)}
+.task-btn.no .task-name{color:var(--red-dark)}
+
+/* Note */
+.note-ta{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--text);background:transparent;font-family:inherit;resize:none;outline:none;min-height:80px}
+.note-ta:focus{border-color:var(--green)}
+
+/* Monthly */
+.month-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:background 0.1s}
+.month-row:active{background:var(--bg)}
+.month-row.cur{background:var(--teal-bg)}
+.m-day{font-size:13px;font-weight:600;color:var(--text2);min-width:50px}
+.m-kg{font-size:14px;font-weight:700;color:var(--text);min-width:52px}
+.m-dots{display:flex;gap:4px;flex:1;justify-content:flex-end}
+.mdot{width:12px;height:12px;border-radius:50%;background:var(--border)}
+.mdot.y{background:var(--green)}
+.mdot.n{background:var(--red)}
+
+/* Bottom tabs */
+.tabs{display:flex;background:var(--surface);border-top:1px solid var(--border);position:sticky;bottom:0;z-index:100}
+.tab{flex:1;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:transparent;font-family:inherit}
+.tab:active{background:var(--bg)}
+.tab-icon{font-size:22px;line-height:1}
+.tab-lbl{font-size:10px;font-weight:600;color:var(--text2)}
+.tab.active .tab-lbl{color:var(--teal)}
+.tab.active .tab-icon{filter:none}
+
+/* Onboard tip */
+.tip{background:var(--teal-bg);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--teal);line-height:1.5;font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Kilo Takibi</div>
+    <div class="topbar-month" id="topbar-month">Nisan 2026</div>
+  </div>
+  <div class="topbar-right" id="topbar-today">Gün 27</div>
+</div>
+
+<!-- PAGE: GÜN -->
+<div class="page active" id="page-gun">
+  <div style="padding:12px">
+
+    <div class="tip" id="tip-box">
+      Sabah ve akşam kilonu gir, görevlere dokun. Hepsi bu!
+    </div>
+
+    <div class="day-nav">
+      <button class="nav-btn" id="prev-btn">&#8592;</button>
+      <div class="nav-center">
+        <div class="nav-day" id="nav-day"></div>
+        <div class="nav-date" id="nav-date"></div>
+        <div id="today-pill-wrap"></div>
+      </div>
+      <button class="nav-btn" id="next-btn">&#8594;</button>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Kilo</div>
+      <div class="kilo-grid">
+        <div class="kilo-box">
+          <label>Sabah (kg)</label>
+          <input class="kilo-inp" id="inp-sabah" type="number" step="0.1" placeholder="0.0">
+        </div>
+        <div class="kilo-box">
+          <label>Akşam (kg)</label>
+          <input class="kilo-inp" id="inp-aksam" type="number" step="0.1" placeholder="0.0">
+        </div>
+      </div>
+      <div class="diff-bar">
+        <span class="diff-lbl">Günlük fark</span>
+        <span class="diff-val diff-zero" id="diff-val">—</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Su — <span id="su-lbl">0.0 L</span></div>
+      <div class="su-ctrl">
+        <button class="su-btn" id="su-minus">&#8722;</button>
+        <div class="su-val">
+          <div class="su-num" id="su-num">0.0</div>
+          <div class="su-unit">litre</div>
+        </div>
+        <button class="su-btn plus" id="su-plus">+</button>
+      </div>
+      <div class="su-dots" id="su-dots"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Görevler</div>
+      <div class="tasks-grid" id="tasks-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Not</div>
+      <textarea class="note-ta" id="inp-not" placeholder="Bugün nasıl geçti..."></textarea>
+    </div>
+
+  </div>
+</div>
+
+<!-- PAGE: ÖZET -->
+<div class="page" id="page-ozet">
+  <div style="padding:12px">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="s-baski">—</div>
+        <div class="stat-lbl">Ay başı kilo</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="s-diff">—</div>
+        <div class="stat-lbl">Toplam değişim</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="s-son">—</div>
+        <div class="stat-lbl">Son kilo</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="s-streak">0</div>
+        <div class="stat-lbl">Gün serisi</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span class="progress-title">Aylık tamamlama</span>
+        <span class="progress-pct" id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Görev toplamları</div>
+      <div id="task-totals" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: AY -->
+<div class="page" id="page-ay">
+  <div style="padding:12px">
+    <div class="card" style="padding:8px">
+      <div id="monthly-list" style="display:flex;flex-direction:column;gap:2px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-page="page-gun" onclick="switchTab(this,'page-gun')">
+    <span class="tab-icon">📋</span>
+    <span class="tab-lbl">Bugün</span>
+  </button>
+  <button class="tab" data-page="page-ozet" onclick="switchTab(this,'page-ozet')">
+    <span class="tab-icon">📊</span>
+    <span class="tab-lbl">Özet</span>
+  </button>
+  <button class="tab" data-page="page-ay" onclick="switchTab(this,'page-ay')">
+    <span class="tab-icon">📅</span>
+    <span class="tab-lbl">Ay</span>
+  </button>
+</div>
+
+<script>
+const DAYS=30, TODAY=27, APRIL_DOW=2;
+const TR_DAYS=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+const TASKS=[
+  {id:"spor",  icon:"🏋️",name:"Spor"},
+  {id:"obakm", icon:"✨",name:"Öz Bakım"},
+  {id:"zoret", icon:"💊",name:"Zor Etanin"},
+  {id:"buz",   icon:"🧊",name:"Buz Uygulama"},
+  {id:"sinav", icon:"💪",name:"50 Şınav/Mekik"},
+  {id:"creat", icon:"🥤",name:"Creatine"},
+];
+const KEY="takip_nisan26_v2";
+const SU=0.25;
+
+let data={}, cur=TODAY;
+try{data=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){data={};}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}}
+function rec(d){if(!data[d])data[d]={};return data[d];}
+
+function dayLabel(d){return TR_DAYS[(APRIL_DOW+d-1)%7]+" "+d+" Nisan";}
+
+function renderDay(){
+  const r=rec(cur);
+  document.getElementById("nav-day").textContent="Gün "+cur;
+  document.getElementById("nav-date").textContent=dayLabel(cur);
+  document.getElementById("today-pill-wrap").innerHTML=cur===TODAY?'<span class="today-pill">Bugün</span>':"";
+  document.getElementById("topbar-today").textContent="Gün "+cur;
+
+  const tip=document.getElementById("tip-box");
+  if(tip && localStorage.getItem("tip_seen")){tip.style.display="none";}
+
+  document.getElementById("inp-sabah").value=r.sabah??""
+  document.getElementById("inp-aksam").value=r.aksam??""
+  updateDiff(r);
+
+  const su=r.su||0;
+  document.getElementById("su-num").textContent=su.toFixed(1);
+  document.getElementById("su-lbl").textContent=su.toFixed(1)+" L";
+  renderDots(su);
+
+  renderTasks(r);
+  document.getElementById("inp-not").value=r.not||"";
+}
+
+function updateDiff(r){
+  const el=document.getElementById("diff-val");
+  if(r.sabah!=null&&r.sabah!==""&&r.aksam!=null&&r.aksam!==""){
+    const d=parseFloat(r.aksam)-parseFloat(r.sabah);
+    el.textContent=(d>=0?"+":"")+d.toFixed(1)+" kg";
+    el.className="diff-val "+(d>0?"diff-pos":d<0?"diff-neg":"diff-zero");
+  }else{el.textContent="—";el.className="diff-val diff-zero";}
+}
+
+function renderDots(su){
+  const w=document.getElementById("su-dots");w.innerHTML="";
+  const total=12,filled=Math.round(su/SU);
+  for(let i=0;i<total;i++){const d=document.createElement("div");d.className="dot"+(i<filled?" on":"");w.appendChild(d);}
+}
+
+function renderTasks(r){
+  const g=document.getElementById("tasks-grid");g.innerHTML="";
+  TASKS.forEach(t=>{
+    const b=document.createElement("button");
+    const v=r[t.id];
+    b.className="task-btn"+(v==="yes"?" yes":v==="no"?" no":"");
+    b.innerHTML=`<span class="task-icon">${t.icon}</span><span class="task-name">${t.name}</span><span class="task-state">${v==="yes"?"✓ Evet":v==="no"?"✗ Hayır":"Dokun"}</span>`;
+    b.onclick=()=>{
+      const r2=rec(cur);
+      r2[t.id]=!r2[t.id]?"yes":r2[t.id]==="yes"?"no":null;
+      save();renderDay();renderOzet();
+    };
+    g.appendChild(b);
+  });
+}
+
+function renderOzet(){
+  let first=null,last=null,streak=0,sc=0,comp=0,total=0;
+  for(let d=1;d<=DAYS;d++){
+    const r=data[d]||{};
+    if(d<=TODAY)total++;
+    const ok=TASKS.some(t=>r[t.id]==="yes")||(r.su||0)>=1||(r.sabah!=null&&r.sabah!=="");
+    if(d<=TODAY&&ok)comp++;
+    if(r.sabah!=null&&r.sabah!==""){
+      if(first===null)first=parseFloat(r.sabah);
+      last=parseFloat(r.aksam!=null&&r.aksam!==""?r.aksam:r.sabah);
+    }
+    if(ok){sc++;}else{sc=0;}
+    streak=sc;
+  }
+  document.getElementById("s-baski").textContent=first!=null?first.toFixed(1)+" kg":"—";
+  document.getElementById("s-son").textContent=last!=null?last.toFixed(1)+" kg":"—";
+  if(first!=null&&last!=null){const d=last-first;document.getElementById("s-diff").textContent=(d>=0?"+":"")+d.toFixed(1)+" kg";}
+  else document.getElementById("s-diff").textContent="—";
+  document.getElementById("s-streak").textContent=streak;
+  const pct=total>0?Math.round(comp/total*100):0;
+  document.getElementById("prog-pct").textContent=pct+"%";
+  document.getElementById("prog-fill").style.width=pct+"%";
+
+  const tt=document.getElementById("task-totals");tt.innerHTML="";
+  TASKS.forEach(t=>{
+    const cnt=Object.values(data).filter(r=>r[t.id]==="yes").length;
+    const pct2=Math.round(cnt/DAYS*100);
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;align-items:center;gap:10px";
+    row.innerHTML=`<span style="font-size:20px">${t.icon}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px"><span>${t.name}</span><span>${cnt} / ${DAYS}</span></div><div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct2}%;background:var(--green);border-radius:3px"></div></div></div>`;
+    tt.appendChild(row);
+  });
+}
+
+function renderAy(){
+  const list=document.getElementById("monthly-list");list.innerHTML="";
+  for(let d=1;d<=DAYS;d++){
+    const r=data[d]||{};
+    const row=document.createElement("div");
+    row.className="month-row"+(d===cur?" cur":"");
+    const kg=r.sabah!=null&&r.sabah!==""?parseFloat(r.sabah).toFixed(1)+" kg":"—";
+    const dots=TASKS.map(t=>`<div class="mdot${r[t.id]==="yes"?" y":r[t.id]==="no"?" n":""}"></div>`).join("");
+    row.innerHTML=`<span class="m-day">${TR_DAYS[(APRIL_DOW+d-1)%7]} ${d}</span><span class="m-kg">${kg}</span><div class="m-dots">${dots}</div>`;
+    row.onclick=()=>{cur=d;renderDay();switchTab(document.querySelector('.tab[data-page="page-gun"]'),"page-gun");};
+    list.appendChild(row);
+  }
+}
+
+function switchTab(btn,pageId){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(pageId).classList.add("active");
+  if(pageId==="page-ozet")renderOzet();
+  if(pageId==="page-ay")renderAy();
+}
+
+document.getElementById("prev-btn").onclick=()=>{if(cur>1){cur--;renderDay();}};
+document.getElementById("next-btn").onclick=()=>{if(cur<DAYS){cur++;renderDay();}};
+
+function onKilo(){
+  const r=rec(cur);
+  const s=document.getElementById("inp-sabah").value;
+  const a=document.getElementById("inp-aksam").value;
+  r.sabah=s!==""?parseFloat(s):null;
+  r.aksam=a!==""?parseFloat(a):null;
+  updateDiff(r);save();
+}
+document.getElementById("inp-sabah").addEventListener("input",onKilo);
+document.getElementById("inp-aksam").addEventListener("input",onKilo);
+
+document.getElementById("su-plus").onclick=()=>{
+  const r=rec(cur);r.su=Math.min(5,Math.round(((r.su||0)+SU)*100)/100);
+  save();renderDay();
+};
+document.getElementById("su-minus").onclick=()=>{
+  const r=rec(cur);r.su=Math.max(0,Math.round(((r.su||0)-SU)*100)/100);
+  save();renderDay();
+};
+
+document.getElementById("inp-not").oninput=function(){rec(cur).not=this.value;save();};
+
+document.getElementById("tip-box").onclick=function(){
+  this.style.display="none";localStorage.setItem("tip_seen","1");
+};
+
+renderDay();
+</script>
+</body>
+</html>
